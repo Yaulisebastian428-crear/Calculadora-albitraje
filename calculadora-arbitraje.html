@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Arbitraje P2P — Binance</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --yellow: #f5c542;
+    --yellow-dim: rgba(245,197,66,0.12);
+    --green: #22d3a5;
+    --green-dim: rgba(34,211,165,0.1);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,66,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,66,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--yellow-dim);
+    border: 1px solid rgba(245,197,66,0.3);
+    color: var(--yellow);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  header h1 span { color: var(--yellow); }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Inputs */
+  .field { margin-bottom: 1.2rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .field-label .hint {
+    font-family: var(--mono);
+    color: var(--yellow);
+    font-size: 11px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap .prefix {
+    position: absolute;
+    left: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  input[type="number"], input[type="range"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input[type="number"] {
+    padding: 10px 12px 10px 28px;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: rgba(245,197,66,0.5);
+    box-shadow: 0 0 0 3px rgba(245,197,66,0.08);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg3);
+    border: none;
+    border-radius: 99px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .range-row input[type="range"] { flex: 1; }
+
+  .range-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--yellow);
+    min-width: 72px;
+    text-align: right;
+  }
+
+  .price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 480px) {
+    .metrics { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+  }
+
+  .metric .mlabel {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .metric .mval {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .metric.red .mval { color: var(--red); }
+  .metric.green .mval { color: var(--green); }
+  .metric.blue .mval { color: var(--blue); }
+  .metric.yellow .mval { color: var(--yellow); }
+
+  /* Detail table */
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .dlabel { color: var(--text-muted); }
+  .detail-row .dval { font-family: var(--mono); font-weight: 700; }
+  .detail-row .dval.neg { color: var(--red); }
+  .detail-row .dval.pos { color: var(--green); }
+  .detail-row .dval.neutral { color: var(--text); }
+  .detail-row.total { padding-top: 12px; }
+  .detail-row.total .dlabel { color: var(--text); font-weight: 600; font-size: 14px; }
+  .detail-row.total .dval { font-size: 18px; }
+
+  /* Status banner */
+  .status {
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-top: 1rem;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .status.win {
+    background: var(--green-dim);
+    border: 1px solid rgba(34,211,165,0.25);
+    color: var(--green);
+  }
+
+  .status.lose {
+    background: var(--red-dim);
+    border: 1px solid rgba(248,113,113,0.25);
+    color: var(--red);
+  }
+
+  .status.even {
+    background: var(--yellow-dim);
+    border: 1px solid rgba(245,197,66,0.25);
+    color: var(--yellow);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">P2P ARBITRAGE CALCULATOR</div>
+    <h1>Calculadora de<br><span>Arbitraje P2P</span></h1>
+    <p>Binance · Comisión por operación · Ciclo completo</p>
+  </header>
+
+  <!-- Inputs -->
+  <div class="card">
+    <div class="card-title">Parámetros</div>
+
+    <div class="field">
+      <div class="field-label">
+        <span>Monto a operar</span>
+        <span class="hint" id="monto-hint">$1,000.00 USD</span>
+      </div>
+      <div class="range-row">
+        <input type="range" id="monto" min="50" max="5000" step="10" value="1000">
+        <span class="range-val" id="monto-out">$1,000</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">
+        <span>Comisión Binance</span>
+        <span class="hint" id="com-hint">0.35%</span>
+      </div>
+      <div class="range-row">
+        <input type="range" id="comision" min="0.1" max="1" step="0.05" value="0.35">
+        <span class="range-val" id="com-out">0.35%</span>
+      </div>
+    </div>
+
+    <div class="price-grid">
+      <div class="field">
+        <div class="field-label"><span>Precio de compra (USDT)</span></div>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="precio-compra" min="0.900" max="1.100" step="0.001" value="0.997">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Precio de venta (USDT)</span></div>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="precio-venta" min="0.900" max="1.100" step="0.001" value="1.007">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric red">
+      <div class="mlabel">Com. compra</div>
+      <div class="mval" id="m-cc">-$3.50</div>
+    </div>
+    <div class="metric red">
+      <div class="mlabel">Com. venta</div>
+      <div class="mval" id="m-cv">-$3.50</div>
+    </div>
+    <div class="metric red">
+      <div class="mlabel">Total comis.</div>
+      <div class="mval" id="m-ct">-$7.00</div>
+    </div>
+    <div class="metric yellow">
+      <div class="mlabel">Spread</div>
+      <div class="mval" id="m-spread">1.00%</div>
+    </div>
+  </div>
+
+  <!-- Detail -->
+  <div class="card">
+    <div class="card-title">Ciclo completo</div>
+
+    <div class="detail-row">
+      <span class="dlabel">Pagas</span>
+      <span class="dval neutral" id="d-pagas">$1,000.00</span>
+    </div>
+    <div class="detail-row">
+      <span class="dlabel">USDT recibidos (bruto)</span>
+      <span class="dval neutral" id="d-usdt-bruto">1,003.01 USDT</span>
+    </div>
+    <div class="detail-row">
+      <span class="dlabel">− Comisión de compra</span>
+      <span class="dval neg" id="d-cc">−3.51 USDT</span>
+    </div>
+    <div class="detail-row">
+      <span class="dlabel">USDT netos en mano</span>
+      <span class="dval neutral" id="d-usdt-neto">999.50 USDT</span>
+    </div>
+    <div class="detail-row">
+      <span class="dlabel">USD al vender (bruto)</span>
+      <span class="dval neutral" id="d-usd-bruto">$1,006.50</span>
+    </div>
+    <div class="detail-row">
+      <span class="dlabel">− Comisión de venta</span>
+      <span class="dval neg" id="d-cv">−$3.52</span>
+    </div>
+    <div class="detail-row total" style="border-top: 1px solid var(--border2); margin-top:4px;">
+      <span class="dlabel">USD finales</span>
+      <span class="dval pos" id="d-final">$1,002.98</span>
+    </div>
+
+    <div class="status win" id="status">✓ Ganancia neta: +$2.98</div>
+  </div>
+
+  <footer>
+    Calculadora P2P Arbitraje · Solo fines educativos · No es asesoría financiera
+  </footer>
+
+</div>
+
+<script>
+  function calc() {
+    const monto = parseFloat(document.getElementById('monto').value);
+    const pc = parseFloat(document.getElementById('precio-compra').value) || 0.997;
+    const pv = parseFloat(document.getElementById('precio-venta').value) || 1.007;
+    const com = parseFloat(document.getElementById('comision').value) / 100;
+
+    document.getElementById('monto-out').textContent = '$' + monto.toLocaleString('es');
+    document.getElementById('monto-hint').textContent = '$' + monto.toFixed(2) + ' USD';
+    document.getElementById('com-out').textContent = (com * 100).toFixed(2) + '%';
+    document.getElementById('com-hint').textContent = (com * 100).toFixed(2) + '%';
+
+    const usdt_bruto = monto / pc;
+    const cc = usdt_bruto * com;
+    const usdt_neto = usdt_bruto - cc;
+    const usd_bruto = usdt_neto * pv;
+    const cv = usd_bruto * com;
+    const usd_final = usd_bruto - cv;
+    const ganancia = usd_final - monto;
+    const spread = (pv - pc) / pc * 100;
+
+    document.getElementById('m-cc').textContent = '-$' + cc.toFixed(2);
+    document.getElementById('m-cv').textContent = '-$' + cv.toFixed(2);
+    document.getElementById('m-ct').textContent = '-$' + (cc + cv).toFixed(2);
+    document.getElementById('m-spread').textContent = spread.toFixed(2) + '%';
+
+    document.getElementById('d-pagas').textContent = '$' + monto.toFixed(2);
+    document.getElementById('d-usdt-bruto').textContent = usdt_bruto.toFixed(2) + ' USDT';
+    document.getElementById('d-cc').textContent = '−' + cc.toFixed(2) + ' USDT';
+    document.getElementById('d-usdt-neto').textContent = usdt_neto.toFixed(2) + ' USDT';
+    document.getElementById('d-usd-bruto').textContent = '$' + usd_bruto.toFixed(2);
+    document.getElementById('d-cv').textContent = '−$' + cv.toFixed(2);
+
+    const finalEl = document.getElementById('d-final');
+    finalEl.textContent = '$' + usd_final.toFixed(2);
+
+    const bar = document.getElementById('status');
+    if (ganancia > 0.005) {
+      finalEl.className = 'dval pos';
+      bar.className = 'status win';
+      bar.textContent = '✓ Ganancia neta: +$' + ganancia.toFixed(2) + ' USD';
+    } else if (ganancia < -0.005) {
+      finalEl.className = 'dval neg';
+      bar.className = 'status lose';
+      bar.textContent = '✗ Pérdida neta: −$' + Math.abs(ganancia).toFixed(2) + ' USD';
+    } else {
+      finalEl.className = 'dval';
+      bar.className = 'status even';
+      bar.textContent = '⚖ Punto de equilibrio';
+    }
+
+    // update range track fill
+    const montoEl = document.getElementById('monto');
+    const montoFill = (monto - 50) / (5000 - 50) * 100;
+    montoEl.style.background = `linear-gradient(to right, #f5c542 ${montoFill}%, #1a2235 ${montoFill}%)`;
+
+    const comEl = document.getElementById('comision');
+    const comFill = (parseFloat(comEl.value) - 0.1) / (1 - 0.1) * 100;
+    comEl.style.background = `linear-gradient(to right, #f5c542 ${comFill}%, #1a2235 ${comFill}%)`;
+  }
+
+  document.getElementById('monto').addEventListener('input', calc);
+  document.getElementById('comision').addEventListener('input', calc);
+  document.getElementById('precio-compra').addEventListener('input', calc);
+  document.getElementById('precio-venta').addEventListener('input', calc);
+
+  calc();
+</script>
+</body>
+</html>
